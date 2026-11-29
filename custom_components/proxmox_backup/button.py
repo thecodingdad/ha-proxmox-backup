@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import PBSCoordinator
-from .entity import PBSEntity, datastore_device_info, guest_device_info
+from .entity import PBSEntity, async_datastore_device_info, async_guest_device_info
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ async def async_setup_entry(
 
     # Datastore maintenance buttons
     for store in coordinator.data.datastores:
-        device = datastore_device_info(entry.entry_id, store, host, port)
+        device = async_datastore_device_info(hass, entry.entry_id, store, host, port)
         for description in DATASTORE_BUTTON_DESCRIPTIONS:
             entities.append(
                 PBSMaintenanceButton(coordinator, description, store, device)
@@ -64,11 +64,14 @@ async def async_setup_entry(
 
     # Guest buttons
     for guest_key, guest_data in coordinator.data.guests.items():
-        device = guest_device_info(
+        device = async_guest_device_info(
+            hass,
             entry.entry_id,
             guest_data.backup_type,
             guest_data.backup_id,
             guest_data.datastore,
+            host,
+            port,
         )
         # Verify button (always available via PBS)
         entities.append(

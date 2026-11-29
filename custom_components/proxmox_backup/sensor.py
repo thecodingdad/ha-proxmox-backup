@@ -28,8 +28,8 @@ from .coordinator import (
 )
 from .entity import (
     PBSEntity,
-    datastore_device_info,
-    guest_device_info,
+    async_datastore_device_info,
+    async_guest_device_info,
     server_device_info,
 )
 
@@ -303,7 +303,7 @@ async def async_setup_entry(
 
     # Datastore sensors
     for store, ds_data in coordinator.data.datastores.items():
-        device = datastore_device_info(entry.entry_id, store, host, port)
+        device = async_datastore_device_info(hass, entry.entry_id, store, host, port)
         for description in DATASTORE_SENSOR_DESCRIPTIONS:
             entities.append(
                 PBSDatastoreSensor(coordinator, description, store, device)
@@ -315,11 +315,14 @@ async def async_setup_entry(
 
     # Guest sensors
     for guest_key, guest_data in coordinator.data.guests.items():
-        device = guest_device_info(
+        device = async_guest_device_info(
+            hass,
             entry.entry_id,
             guest_data.backup_type,
             guest_data.backup_id,
             guest_data.datastore,
+            host,
+            port,
         )
         for description in GUEST_SENSOR_DESCRIPTIONS:
             entities.append(

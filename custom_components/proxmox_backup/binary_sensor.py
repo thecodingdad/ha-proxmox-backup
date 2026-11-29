@@ -17,7 +17,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import BACKUP_FRESHNESS_HOURS, DOMAIN
 from .coordinator import PBSCoordinator
-from .entity import PBSEntity, guest_device_info, server_device_info
+from .entity import PBSEntity, async_guest_device_info, server_device_info
 
 
 async def async_setup_entry(
@@ -37,11 +37,14 @@ async def async_setup_entry(
 
     # Per-guest: backup recent + verified
     for guest_key, guest_data in coordinator.data.guests.items():
-        device = guest_device_info(
+        device = async_guest_device_info(
+            hass,
             entry.entry_id,
             guest_data.backup_type,
             guest_data.backup_id,
             guest_data.datastore,
+            host,
+            port,
         )
         entities.append(
             PBSBackupRecentSensor(coordinator, guest_key, device)
